@@ -1,0 +1,46 @@
+{
+  "external/sharpa-urdf-usd-xml/LICENSE.txt": [
+    "sharpa-robotics/sharpa-urdf-usd-xml/87de65dc893569ea638a69853ef6340008898eb1/LICENSE.txt",
+    "f6a348fca3d77ddf60e66a3288b060e09b12afdebeabc6fc490b272ecfa10e43"
+  ],
+  "external/sharpa-urdf-usd-xml/NOTICE.txt": [
+    "sharpa-robotics/sharpa-urdf-usd-xml/87de65dc893569ea638a69853ef6340008898eb1/NOTICE.txt",
+    "bee17b99ba47b327197e75f2d62e3fadbff246f6e4b84e15550afe12fbd2f3d6"
+  ],
+  "external/sharpa-urdf-usd-xml/wave_01/left_sharpa_wave/left_sharpa_wave_with_flange.urdf": [
+    "sharpa-robotics/sharpa-urdf-usd-xml/87de65dc893569ea638a69853ef6340008898eb1/wave_01/left_sharpa_wave/left_sharpa_wave_with_flange.urdf",
+    "6ea8d2c563c6d4ba56f5f4b04aa7d339f5b703ac8e5ec02404ca5f632d7c28a2"
+  ],
+  "external/sharpa-urdf-usd-xml/wave_01/right_sharpa_wave/right_sharpa_wave_with_flange.urdf": [
+    "sharpa-robotics/sharpa-urdf-usd-xml/87de65dc893569ea638a69853ef6340008898eb1/wave_01/right_sharpa_wave/right_sharpa_wave_with_flange.urdf",
+    "261c1a5284e04bc9690e0f5ac39d7a7cace0a16d335d663a1d3c7fcf4e4daf31"
+  ],
+  "external/sharpa-tactile-sensor-assets/LICENSE": [
+    "sharpa-robotics/sharpa-tactile-sensor-assets/e628d93b03ac15aa8b7b89769e05ac3528b86451/LICENSE",
+    "5bcc92963cbcdb0a77569273e7dc4d79613d592e607b46a060c1b007a020848b"
+  ],
+  "external/sharpa-tactile-sensor-assets/wave_01/tactileSensor_map_4F_normal.npy": [
+    "sharpa-robotics/sharpa-tactile-sensor-assets/e628d93b03ac15aa8b7b89769e05ac3528b86451/wave_01/tactileSensor_map_4F_normal.npy",
+    "ef355e4d85d14eed1bb804e4024c6d86c32a6357f9c678973521aa113f6e7ee0"
+  ],
+  "external/sharpa-tactile-sensor-assets/wave_01/tactileSensor_map_4F_point.npy": [
+    "sharpa-robotics/sharpa-tactile-sensor-assets/e628d93b03ac15aa8b7b89769e05ac3528b86451/wave_01/tactileSensor_map_4F_point.npy",
+    "bafcca4cb16857047861ec732d365de5a30df8c22daf677edf37b9ad1457454d"
+  ],
+  "external/sharpa-tactile-sensor-assets/wave_01/tactileSensor_map_TH_normal.npy": [
+    "sharpa-robotics/sharpa-tactile-sensor-assets/e628d93b03ac15aa8b7b89769e05ac3528b86451/wave_01/tactileSensor_map_TH_normal.npy",
+    "f58814ae897f8cf7dad94db8446668ddb2fc10eb6cde400237b8c029f6c6921a"
+  ],
+  "external/sharpa-tactile-sensor-assets/wave_01/tactileSensor_map_TH_point.npy": [
+    "sharpa-robotics/sharpa-tactile-sensor-assets/e628d93b03ac15aa8b7b89769e05ac3528b86451/wave_01/tactileSensor_map_TH_point.npy",
+    "e14db6183c1061d13663a2609ec42049e3eff66136626dc6a5d59c512cec078c"
+  ],
+  "src/amp/geometry/assets/droid_robot.tlf": [
+    "apple-aiml-research/ml-amp/d887c5f2accb258a633cd6d3db308adc677a7a27/src/amp/geometry/assets/droid_robot.tlf",
+    "9f14a051f71cff2b2b1a1fee40127b7d641de3f3bc7d3cb33d34efbe7729ecd2"
+  ],
+  "src/amp/geometry/assets/robot_spheres.json": [
+    "apple-aiml-research/ml-amp/d887c5f2accb258a633cd6d3db308adc677a7a27/src/amp/geometry/assets/robot_spheres.json",
+    "aa6ff0870ac1168ce1023ad5fd6d8a1939cde0f210475059c93f343785347da0"
+  ]
+}

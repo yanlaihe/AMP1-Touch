@@ -1,0 +1,22 @@
+{
+  "tag": "hand_franka_sharpa",
+  "description": "Sharpa W01 joint commands, hand state and RoboDojo hand terminology",
+  "rgbd_reference": "The head and left wrist cameras provide calibrated RGB-D. `ep.depth(cam)` returns optical depth in metres. `ep.camera(cam)` gives the intrinsics and optical pose. `ep.cloud(cams=cam)` returns points in the robot-root frame. `ep.objects()` reports depth-segmented objects after filtering the arm and hand at their measured joint positions.",
+  "prompt_overrides": {
+    "amp1": "amp1_franka_hand"
+  },
+  "reference_edits": "reference_edits.json",
+  "allow_routes": [
+    [
+      "POST",
+      "api/hand"
+    ],
+    [
+      "POST",
+      "api/agent/pads"
+    ]
+  ],
+  "executes": [
+    "api/hand"
+  ]
+}

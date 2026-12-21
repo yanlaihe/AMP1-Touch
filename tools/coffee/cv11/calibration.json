@@ -1,0 +1,11 @@
+{
+  "revision":"w01-sim-1",
+  "hardware_verified":false,
+  "configuration":"simulation-only",
+  "joints":{"count":22,"unit":"rad","source":"robot.urdf and mount.json","zero_offset_rad":null,"identified_dynamics":null},
+  "sampling":{"physics_hz":250,"control_hz":25,"map_hz":25,"hardware_force_hz":null,"hardware_control_hz":null,"measured_latency_s":null,"jitter_s":null},
+  "force":{"frame":"pad","unit":"N","bias":null,"gain":null,"noise":null,"drift":null,"classification_N":0.01},
+  "surface":{"source":"wave_01","point_unit":"mm","spatial_size":[240,240],"offset":null,"elasticity":null,"damping":null,"friction":null},
+  "image":{"depth_unit":"mm","encoding":"simulated CPD","real_depth_verified":false},
+  "open_current_or_torque":false
+}

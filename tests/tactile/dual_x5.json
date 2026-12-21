@@ -1,0 +1,323 @@
+{
+  "sha": "042ae77ee3ac478d15cfcc85ce4c46d465725a82c94bb6cff1e7d410ca27937d",
+  "spec": {
+    "name": "robodojo_dual_x5",
+    "arms": [
+      {
+        "name": "left",
+        "joints": [
+          "left_joint1",
+          "left_joint2",
+          "left_joint3",
+          "left_joint4",
+          "left_joint5",
+          "left_joint6"
+        ],
+        "q_min": [
+          -1.57,
+          -0.1,
+          -0.1,
+          -1.29,
+          -1.48,
+          -1.74
+        ],
+        "q_max": [
+          1.57,
+          3.6,
+          3.0,
+          1.29,
+          1.48,
+          1.74
+        ],
+        "qd_max": [
+          5.0,
+          5.0,
+          5.0,
+          5.0,
+          5.0,
+          5.0
+        ],
+        "q_home": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "base_link": "left_base_link",
+        "flange_link": "left_link6",
+        "kinematics": {
+          "kind": "chain",
+          "description_sha256": "612beab4dcfe1a75cce82e5e5317fbfacacb8ceb647dc924a642cbe32c625717"
+        },
+        "singularities": []
+      },
+      {
+        "name": "right",
+        "joints": [
+          "right_joint1",
+          "right_joint2",
+          "right_joint3",
+          "right_joint4",
+          "right_joint5",
+          "right_joint6"
+        ],
+        "q_min": [
+          -1.57,
+          -0.1,
+          -0.1,
+          -1.29,
+          -1.48,
+          -1.74
+        ],
+        "q_max": [
+          1.57,
+          3.6,
+          3.0,
+          1.29,
+          1.48,
+          1.74
+        ],
+        "qd_max": [
+          5.0,
+          5.0,
+          5.0,
+          5.0,
+          5.0,
+          5.0
+        ],
+        "q_home": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "base_link": "right_base_link",
+        "flange_link": "right_link6",
+        "kinematics": {
+          "kind": "chain",
+          "description_sha256": "612beab4dcfe1a75cce82e5e5317fbfacacb8ceb647dc924a642cbe32c625717"
+        },
+        "singularities": []
+      }
+    ],
+    "end_effectors": [
+      {
+        "name": "left_hand",
+        "arm": "left",
+        "ee_link": "left_link6",
+        "T_flange_ee": [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "T_ee_tcp": [
+          0.0,
+          0.0,
+          1.0,
+          0.15007,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          -0.00144,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "gripper": {
+          "kind": "parallel_jaw",
+          "model": "linear",
+          "stroke_m": 0.088,
+          "max_width_m": 0.085,
+          "closed_empty": 1.0,
+          "held_below": 0.999,
+          "finger_joints": [
+            "left_joint7",
+            "left_joint8"
+          ],
+          "finger_open": [
+            0.044,
+            0.044
+          ],
+          "finger_closed": [
+            0.0,
+            0.0
+          ],
+          "tip_reach_m": [
+            0.0075,
+            0.0075
+          ]
+        },
+        "closing_axis": "x",
+        "approach_axis": "z"
+      },
+      {
+        "name": "right_hand",
+        "arm": "right",
+        "ee_link": "right_link6",
+        "T_flange_ee": [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "T_ee_tcp": [
+          0.0,
+          0.0,
+          1.0,
+          0.15007,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          -0.00144,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "gripper": {
+          "kind": "parallel_jaw",
+          "model": "linear",
+          "stroke_m": 0.088,
+          "max_width_m": 0.085,
+          "closed_empty": 1.0,
+          "held_below": 0.999,
+          "finger_joints": [
+            "right_joint7",
+            "right_joint8"
+          ],
+          "finger_open": [
+            0.044,
+            0.044
+          ],
+          "finger_closed": [
+            0.0,
+            0.0
+          ],
+          "tip_reach_m": [
+            0.0075,
+            0.0075
+          ]
+        },
+        "closing_axis": "x",
+        "approach_axis": "z"
+      }
+    ],
+    "cameras": [
+      {
+        "name": "cam_head",
+        "width": 640,
+        "height": 480,
+        "mount": "root",
+        "depth": true,
+        "role": "scene"
+      },
+      {
+        "name": "cam_left_wrist",
+        "width": 640,
+        "height": 480,
+        "mount": "left_camera",
+        "depth": true,
+        "role": "wrist"
+      },
+      {
+        "name": "cam_right_wrist",
+        "width": 640,
+        "height": 480,
+        "mount": "right_camera",
+        "depth": true,
+        "role": "wrist"
+      }
+    ],
+    "action": [
+      {
+        "kind": "joint_pos_abs",
+        "target": "left",
+        "dim": 6
+      },
+      {
+        "kind": "gripper01",
+        "target": "left_hand",
+        "dim": 1
+      },
+      {
+        "kind": "joint_pos_abs",
+        "target": "right",
+        "dim": 6
+      },
+      {
+        "kind": "gripper01",
+        "target": "right_hand",
+        "dim": 1
+      }
+    ],
+    "control_dt": 0.04,
+    "drive": {
+      "tau_s": 0.02,
+      "tau_band_s": [
+        0.016,
+        0.025
+      ],
+      "hold_offset_max": [],
+      "step_clamp": []
+    },
+    "workspace": {
+      "support": "table",
+      "box": [
+        -0.25,
+        1.05,
+        -0.9,
+        0.9,
+        -0.065,
+        0.685
+      ],
+      "table_region": [
+        -0.1,
+        1.0,
+        0.6,
+        -0.05,
+        0.1,
+        -0.02,
+        0.05
+      ]
+    },
+    "format": "amp-embodiment-1"
+  }
+}

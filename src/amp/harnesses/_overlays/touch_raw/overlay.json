@@ -1,0 +1,7 @@
+{
+  "tag": "touch_raw",
+  "description": "raw fingertip inputs: the robot server retains fingertip observations and serves the tactile sensor route (tactile); disabled harnesses discard them on arrival",
+  "server_env": {
+    "tactile": "true"
+  }
+}

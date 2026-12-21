@@ -1,0 +1,7 @@
+{
+  "tag": "touch_tacmap_left",
+  "description": "current TacMap fingertip images and physics-rate contact readings",
+  "server_env": {
+    "tactile": "true"
+  }
+}

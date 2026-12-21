@@ -1,0 +1,156 @@
+{
+  "../_sdk_amp1_basic/reference.md": [
+    [
+      "gripper or camera rig.",
+      "hand or camera rig."
+    ],
+    [
+      "rides on the gripper",
+      "is mounted on the Panda wrist at `panda_link8` and moves with the hand. It has a narrow field of view and looks obliquely into the thumb\u2013index web from the thumb side. With the hand open, the middle fingertip is near the top edge"
+    ],
+    [
+      "one dict per gripper",
+      "one dict per hand"
+    ],
+    [
+      "`gripper` {`kind`, `model`, `stroke_m` (the full opening), `max_width_m` (the widest object it can close on), `closed_empty` (the reading when closed on nothing), `held_below` (a closed reading below this means something is held)}; **`gripper` may be `null`**: a tool with no fingers (a wiper), which has no gripper fields in `robot`, and `gripper` and `gripper_both` raise `HarnessError` naming it, while motion, `fk`, `ik` and `check` work",
+      "`hand` describes the finger joints, their limits, finger groups and thumb side"
+    ],
+    [
+      "TCP = between the finger pads; the end effector's `approach_axis` is the TCP axis pointing out of the gripper, between the fingers, and\nits `closing_axis` the one the fingers close along.",
+      "The TCP is fixed in the palm frame. The end effector declares its\n`approach_axis` and `closing_axis`."
+    ],
+    [
+      "Gripper command 0 open, 1 closed, whatever the robot; `gripper_measured` 0 open\n.. 1 closed, and `robot[\"gripper_gap_m\"]` the finger gap in metres. Right after a close, **a reading\nnear the gripper's `closed_empty` means nothing between the fingers, \u22480.0 means the fingers stayed\nopen**: jammed on top of something, or an object about as wide as the opening wedged between them\n(look at the wrist camera to tell which), and a reading below `held_below` means something is held\n(something only a few mm thick can read as empty). `max_width_m` is the widest object the fingers surely close on;\nup to `stroke_m` (the full opening) an object can still be held wedged. Where the gripper's\ngeometry is modelled, `gripper[\"tip_reach_m\"]` says how far the fingertips reach past the TCP\nalong the approach axis: `open`, and at most while `closing`. So a closing top-down gripper's\nfingertips reach `tip_reach_m[\"closing\"]` below its TCP.",
+      "Hand joint commands (`cmd`) and measured positions (`q`) are in radians.\nIf an object blocks a closing finger, its measured `q` can stop short of `cmd`. After the hand\nsettles, `q` close to `cmd` means the finger reached its target with little or no obstruction.\nThe server reports its estimate of what is held in `observe()[\"held\"]`.\nThe Sharpa hand reference describes the TCP and the thumb side of the closing axis."
+    ],
+    [
+      "(the grippers may differ)",
+      "(the hands may differ)"
+    ],
+    [
+      "- `observe()[\"robot\"]` keeps the primary's `q` (the full one), `tcp_pose` and gripper fields, and\n  adds `robot[\"end_effectors\"] = {name: {\"ee_pose\", \"tcp_pose\", \"gripper_cmd\",\n  \"gripper_measured\", \"gripper_gap_m\", \"q_slice\": [lo, hi]}}`: `q[lo:hi]` is that end effector's\n  arm.",
+      "- `observe()[\"robot\"]` keeps the primary's `ee_pose` and `tcp_pose` and the full `q`, and\n  adds `robot[\"end_effectors\"] = {name: {\"ee_pose\", \"tcp_pose\", \"wrist_camera\", \"q_slice\": [lo, hi]}}`:\n  `q[lo:hi]` is that end effector's arm. `robot[\"hands\"][name]` has measured `q` and commanded\n  `cmd`. When available, `robot[\"tip_poses\"]` maps fingertip link names to measured Pose7s."
+    ],
+    [
+      "grippers={name: 0|1}",
+      "hand={name: target}"
+    ],
+    [
+      "`ep.gripper_both(closed)` closes or opens every gripper.",
+      "`ep.hand_both(q)` sets every hand to the joint vector q."
+    ],
+    [
+      "without `gripper`",
+      "without a hand command"
+    ],
+    [
+      "`gripper_cmd`, `gripper_measured`, `gripper_gap_m`",
+      "`hands`, `tip_poses` (when available)"
+    ],
+    [
+      "fingers closing along yaw (0 = world x, 90 = world y)",
+      "positive closing along world \u2212x at zero yaw, rotated about world +z by yaw"
+    ],
+    [
+      "The arm and gripper are modelled by spheres, which near the fingertips reach centimetres past the real fingers: a gripper contact there does not mean the fingers touch the object (judge that from `tip_reach_m`), while contacts of the arm's links are real",
+      "The arm and hand are modelled by spheres. A reported clearance is for those spheres; it is not a measured finger contact"
+    ],
+    [
+      "grip = emb[\"end_effectors\"][0][\"gripper\"]                  # the primary's; None for a tool",
+      "hand = emb[\"end_effectors\"][0][\"hand\"]                     # the primary hand"
+    ],
+    [
+      "      grip[\"max_width_m\"] if grip else \"no fingers\", \"m max width\" if grip else \"\")",
+      "      list(hand[\"fingers\"]), \"fingers\")"
+    ],
+    [
+      "then open the gripper",
+      "then open the hand"
+    ],
+    [
+      "e[\"gripper_measured\"]",
+      "ep.ee(n).hand_state()[\"q\"]"
+    ],
+    [
+      "move_to(pose7, duration, gripper=None)",
+      "move_to(pose7, duration, hand=None)"
+    ],
+    [
+      "\"gripper\": 0|1",
+      "\"hand\": {ee: target}"
+    ],
+    [
+      "rh.waypoint(t, pose7, gripper)`, `rh.waypoint_top_down(t, pos, yaw_deg, gripper)",
+      "rh.waypoint(t, pose7, hand={ee: target})`, `h.waypoint_top_down(t, pos, yaw_deg)"
+    ],
+    [
+      "`robot(q=None)` | collision spheres",
+      "`robot(q=None, hand=None)` | collision spheres"
+    ],
+    [
+      "`gripper(closed, duration=1.0)`, `hold(seconds)`, `home(duration=3.0)` (to `q_home`) | **motion** |",
+      "`hold(seconds)`, `home(duration=3.0)` (the arm to `q_home`; the hand command is unchanged) | **motion** |"
+    ],
+    [
+      "ep.gripper(False)\n```",
+      "ep.hand(q_target)   # q_target: the hand joint angles in radians\n```"
+    ],
+    [
+      "`move_to`, `gripper`, `hold`, `home`, `fk`",
+      "`move_to`, `hand`, `hold`, `home`, `fk`"
+    ],
+    [
+      "labels`; also `gripper`, `frames`, `cameras`)",
+      "labels`; also `frames`, `cameras`)"
+    ],
+    [
+      "`frames` (Pose7s), `grippers` ({`tcp`, `opening`, `label`}), `text`",
+      "`frames` (Pose7s), `text`"
+    ]
+  ],
+  "reference.md": [
+    [
+      "and by gripper\ncommands (`gripper`, `hold`, `home`)",
+      "and by hand\ncommands (`hand`, `hold`, `home`)"
+    ]
+  ],
+  "perception.md": [
+    [
+      "all ten pads",
+      "all five pads"
+    ],
+    [
+      "| `left_hand.thumb` | `left_hand` | `left_thumb_elastomer` |\n",
+      ""
+    ],
+    [
+      "| `left_hand.index` | `left_hand` | `left_index_elastomer` |\n",
+      ""
+    ],
+    [
+      "| `left_hand.middle` | `left_hand` | `left_middle_elastomer` |\n",
+      ""
+    ],
+    [
+      "| `left_hand.ring` | `left_hand` | `left_ring_elastomer` |\n",
+      ""
+    ],
+    [
+      "| `left_hand.pinky` | `left_hand` | `left_pinky_elastomer` |\n",
+      ""
+    ],
+    [
+      "A pad senses only the task's own objects. Contact with the table, the other fingers or\n  the palm reads zero.",
+      "Each fingertip pad reports contacts with all colliding bodies, including the table and other fingers. No object identity is supplied. A contact point may carry negligible force. A loaded pad can have zero depth if no sampled surface point overlaps a collider. Check the validity mask before using contact positions."
+    ],
+    [
+      "| `in_contact` | (N, P) | float32 | 0/1 | elastomer | current and history |",
+      "| `in_contact` | (N, P) | float32 | 0/1 | elastomer | current and history |\n| `loaded` | (N, P) | float32 | 0/1 | elastomer | current and history |\n| `force_tcp` | (N, P, 3) | float32 | N | tcp | current and history |"
+    ],
+    [
+      "`in_contact` can be 1 at a force near zero.",
+      "`in_contact` marks a reported contact point. `loaded` marks resultant force above 0.01 N. `force_tcp` uses each sample's TCP frame. `contact_pos` is the normal-force-weighted centroid, or the mean point at zero normal load."
+    ]
+  ]
+}

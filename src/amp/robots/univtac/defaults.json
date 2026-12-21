@@ -1,0 +1,1 @@
+{"budget": 300, "physics_steps": 5, "physics_dt": 0.008333333333333333, "wall_s": 21600.0, "action_type": "qpos", "image_every": 1}

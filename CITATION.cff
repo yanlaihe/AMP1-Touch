@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: "Please cite AMP1-Touch and the upstream AMP1 paper in docs/AMP1.cff."
+type: software
+title: "AMP1-Touch"
+authors:
+  - name: "yanlaihe"
+repository-code: "https://github.com/yanlaihe/AMP1-Touch"
+abstract: "An independent extension of AMP1 for tactile feedback with the Sharpa W01 hand, TacMap and Pi."

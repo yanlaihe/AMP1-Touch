@@ -1,0 +1,12 @@
+{
+  "base": "amp1_basic",
+  "base_version": "8",
+  "overlays": [
+    "rgb_only",
+    "no_calibration",
+    "robodojo_recipe",
+    "robodojo_notes",
+    "hand_sharpa",
+    "touch_tacmap"
+  ]
+}
