@@ -212,3 +212,34 @@ def cv11_prompt(text):
     current = current.replace("for the complete last action. An integer chunk ID selects",
                               "for the last settled motion (one trajectory or one controller call with confirmed steps, chunk_id=None for control). An integer trajectory ID selects")
     return current + CONTROLLER_INDEX
+
+
+def newton_reference(text, horizon):
+    """Replace legacy scene facts only in the Newton W01 harness."""
+    def section(start, end, replacement):
+        nonlocal text
+        if text.count(start) != 1 or text.count(end) != 1:
+            raise ValueError("Unexpected W01 harness layout")
+        i = text.index(start)
+        text = text[:i] + replacement + text[text.index(end, i):]
+
+    section("**The instruction carries a task recipe.", "## Sharpa W01 hand control", "")
+    section("The initial hand posture is slightly", "The Panda base is at root", """Read the initial hand angles from hand_state().
+
+### Cameras and root frame
+
+The Newton world frame coincides with the robot root. +Z points up.
+`cam_head` is fixed. `cam_right_wrist` moves with panda_link8.
+RGB and depth may differ in resolution. Use the corresponding calibration
+from ep.camera(name, depth=False) or ep.camera(name, depth=True).
+""")
+    text = text.replace("The task recipe gives the score conditions for this episode.", "The instruction gives the task goal.")
+    text = text.replace("the shared 500-step budget", f"the shared {horizon}-step budget")
+    text = text.replace("including the table and other fingers", "including the table when present")
+    text = text.replace("Any colliding surface, including another\nfinger, can contribute.",
+                        "Robot self-collisions are disabled. External surfaces can contribute.")
+    return text + """
+Newton SensorTactile supplies pad deformation. With spatial control observations,
+taxel_status is 255 outside the pad, 0 for clear and 1 for a hit. Other values
+indicate unresolved readings. Check map validity separately from force validity.
+"""

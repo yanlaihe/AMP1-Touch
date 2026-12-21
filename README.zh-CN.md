@@ -10,6 +10,8 @@ AMP1-Touch 是基于 [Apple AMP1](https://github.com/apple-aiml-research/ml-amp/
 
 **一个控制步里发生了什么？** 五个指尖各返回 10 个三维力样本和一张 240 × 240 的 TacMap 图。力样本覆盖整个控制步，触觉图记录步末的接触状态。一次短暂接触可能留下受力记录，步末图像却是空白。
 
+[Newton 原生接入](docs/newton.md)支持自定义仿真环境。参考场景使用 Panda 和 Sharpa W01，提供水弹性接触、五指 SensorTactile 深度图和两路 RGB-D。[Isaac 桥接](docs/newton-w01.md)和下方的 CPU 弹簧示例可单独运行。
+
 ## 快速开始
 
 用 CPU 即可体验触觉闭环。需要 Linux x86-64、Git 和 Python 3.11。安装时需要联网，运行时需要允许本地套接字通信。示例无需 GPU、仿真器或模型密钥。

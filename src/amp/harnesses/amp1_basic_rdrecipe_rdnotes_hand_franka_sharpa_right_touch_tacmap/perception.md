@@ -131,8 +131,8 @@ P counts selected pads in `pads` order. N counts physics samples in a window
 | `pose` | (P, 7) | float32 | m,m,m,1,1,1,1 | world_xyz_wxyz | current |
 
 `tacmap` is the sensor's quantized and spatially blurred code image. Its pixels
-cannot be converted individually to physical millimetres. Read `depth` for physical
-penetration before quantization and blur. Position components in
+cannot be converted individually to physical millimetres. Read `depth` for simulated normal pad
+deformation in millimetres before quantization and blur. Position components in
 `pose` are robot-root xyz followed by the wxyz quaternion, the frame of `ep.objects()`
 and `tcp_pose`.
 

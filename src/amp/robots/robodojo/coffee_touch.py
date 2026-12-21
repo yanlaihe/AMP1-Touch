@@ -1,4 +1,4 @@
-"""Scene-wide PhysX contact acquisition for the coffee station (one CPU environment)."""
+"""PhysX force sampling and Newton spatial sensing for the right W01."""
 
 import numpy as np
 import os
@@ -8,6 +8,7 @@ from scipy.spatial.transform import Rotation
 from scipy.spatial import ConvexHull
 from scipy.ndimage import gaussian_filter
 from .sharpa_w01 import T_EE_TCP
+from .newton_touch import NewtonTouch, encode, pose, triangulate
 from .tacmap import pack_pad, matrix
 
 
@@ -48,6 +49,7 @@ def section(geom):
 
 
 class Skin:
+    """Reference geometry for the CPU tutorial and legacy offline diagnostics only."""
     def __init__(self, folder, tag):
         base = folder / ("tactileSensor_map_" + tag)
         x, n = [
@@ -105,7 +107,15 @@ class Contacts:
         from pxr import UsdPhysics
 
         self.env = env
-        self.cups = env.station.bind()
+        if getattr(env, "station", None) is not None:
+            self.cups = env.station.bind()
+        else:
+            from omni.physics.tensors import create_simulation_view
+            from types import SimpleNamespace
+            sim = create_simulation_view("torch")
+            sim.set_subspace_roots("/")
+            self.cups = SimpleNamespace(sim=sim, paths=[], straws=SimpleNamespace(prim_paths=[]))
+        self.rigid_views = {}
         self.stage = env.stage
         self.paths = []
         self.parts = {}
@@ -141,6 +151,7 @@ class Contacts:
     def rebind(self):
         if getattr(self, "sim", None) is self.cups.sim:
             return
+        self.rigid_views = {}
         self.sim = self.cups.sim
         self.view = self.cups.sim.create_rigid_contact_view(
             "/World/envs/env_0/robot0/right_*_elastomer",
@@ -224,42 +235,56 @@ class Contacts:
             samples.append((local, pos, float(bool(points)), float(np.linalg.norm(world) > 0.01), tcp))
         return samples
 
-    def geometry(self, path):
-        from pxr import UsdGeom
-
-        cup = self.cup_index.get(path)
-        robot = path.startswith("/World/envs/env_0/robot0/")
-        straw = self.straw_index.get(path)
-        if path not in self.shapes:
-            cache = UsdGeom.XformCache()
-            X = lambda p: np.asarray(cache.GetLocalToWorldTransform(p), dtype=float).T
+    def objects(self):
+        """Use all PhysX counterparts at the spatial sampling instant, including self-contact."""
+        from pxr import UsdGeom, UsdPhysics
+        active = {}
+        for k, paths in enumerate(self.active):
+            for path in paths:
+                active.setdefault(path, []).append(k)
+        cache = UsdGeom.XformCache()
+        for path, indices in active.items():
+            cup = self.cup_index.get(path)
+            straw = self.straw_index.get(path)
             body = self.stage.GetPrimAtPath(path)
-            t = X(body)
-            basis = np.eye(4)
-            if cup is not None or robot or straw is not None:
+            if path not in self.shapes:
+                t = np.asarray(cache.GetLocalToWorldTransform(body)).T
+                basis = np.eye(4)
                 basis[:3, 3] = t[:3, 3]
                 basis[:3, :3] = t[:3, :3] / np.linalg.norm(t[:3, :3], axis=0)
-            rel = np.linalg.inv(basis)
+                rel = np.linalg.inv(basis)
+                if cup is not None:
+                    scale = np.array(body.GetChild("shell").GetAttribute("xformOp:scale").Get())
+                    rel[:3] /= scale[:, None]
+                pieces = []
+                for geom in self.parts[path]:
+                    tf = rel @ np.asarray(cache.GetLocalToWorldTransform(geom)).T
+                    xyz = section(geom) @ tf[:3, :3].T + tf[:3, 3]
+                    faces = triangulate(geom, xyz)
+                    if np.linalg.det(tf[:3, :3]) < 0 and geom.GetTypeName()=="Mesh":
+                        faces = faces[:, ::-1]
+                    pieces.append((xyz, faces))
+                self.shapes[path] = basis, pieces
+            T, pieces = self.shapes[path]
+            scale = 1.
             if cup is not None:
-                # Remove current USD scale. The correct per-tick scale is wall.live.
-                scale = np.array(body.GetChild("shell").GetAttribute("xformOp:scale").Get())
-                rel[:3] /= scale[:, None]
-            pieces = []
-            for g in self.parts[path]:
-                tf = rel @ X(g)
-                xyz = section(g) @ tf[:3, :3].T + tf[:3, 3]
-                planes = np.unique(ConvexHull(xyz).equations.round(12), axis=0)
-                pieces.append((xyz.min(0), xyz.max(0), planes))
-            self.shapes[path] = pieces
-        T = np.eye(4)
-        if cup is not None:
-            T = matrix(pose7(self.cups.q[0, cup]))
-            T[:3, :3] *= self.cups.wall.live[cup]
-        elif straw is not None:
-            T = matrix(pose7(self.cups.straws.get_transforms()[straw].cpu().numpy()))
-        elif robot:
-            T = matrix(pose7(self.q[self.link[path.split("/")[-1]]]))
-        return T, self.shapes[path]
+                T = matrix(pose7(self.cups.q[0, cup]))
+                scale = self.cups.wall.live[cup]
+            elif straw is not None:
+                T = matrix(pose7(self.cups.straws.get_transforms()[straw].cpu().numpy()))
+            elif path.startswith("/World/envs/env_0/robot0/"):
+                T = matrix(pose7(self.q[self.link[path.split("/")[-1]]]))
+            elif body.HasAPI(UsdPhysics.RigidBodyAPI):
+                if path not in self.rigid_views:
+                    self.rigid_views[path] = self.sim.create_rigid_body_view(path)
+                T = matrix(pose7(self.rigid_views[path].get_transforms()[0].cpu().numpy()))
+            centers = (np.array([self.pose[i][:3] for i in indices]) - T[:3, 3]) @ T[:3, :3]
+            for vertices, faces in pieces:
+                xyz = vertices * scale
+                # The largest W01 taxel radius is under 35 mm.
+                near = ((centers >= xyz.min(0)-.045) & (centers <= xyz.max(0)+.045)).all(1)
+                if near.any():
+                    yield pose(T), xyz, faces, np.asarray(indices)[near]
 
 
 class CoffeeTouch:
@@ -271,20 +296,33 @@ class CoffeeTouch:
             raise ValueError("CoffeeTouch requires a single 250 Hz environment")
         self.pads = tuple(robodojo_franka_sharpa_right(tactile=True).tactile)
         self.c = Contacts(env, self.pads)
-        folder = Path(os.environ["AMP_SHARPA_EXTERNAL"]) / "sharpa-tactile-sensor-assets/wave_01"
-        self.skins = {t: Skin(folder, t) for t in ("TH", "4F")}
+        self.station = getattr(env, "station", None)
+        if self.station is not None and self.station.touch is not None:
+            raise RuntimeError("Touch already installed")
+        expected = ["thumb", "index", "middle", "ring", "pinky"]
+        if [p.name.split(".")[-1] for p in self.pads] != expected:
+            raise RuntimeError("W01 pad order mismatch")
         self.archive = Path(archive) / "tacmap" if archive else None
         if self.archive:
             self.archive.mkdir(parents=True, exist_ok=True)
         self.ledger = None
-        if archive and os.getenv("AMP_CV11") == "1":
+        if self.station is not None and archive and os.getenv("AMP_CV11") == "1":
             from scripts.coffee.contact_ledger import Ledger
             self.ledger = Ledger(archive, self.c)
         self.samples = [[] for p in self.pads]
         self.cache = None
-        if env.station.touch is not None:
-            raise RuntimeError("Touch already installed")
-        env.station.touch = self
+        self.newton = NewtonTouch()
+        if self.station is not None:
+            self.station.touch = self
+        else:
+            self.original = env.sim_step
+            self.override = env.__dict__.get("sim_step")
+            env.sim_step = self.recorded_step
+
+    def recorded_step(self, *args, **kwargs):
+        result = self.original(*args, **kwargs)
+        self.capture()
+        return result
 
     @property
     def steps(self):
@@ -312,11 +350,11 @@ class CoffeeTouch:
         if self.cache is None:
             start = time.monotonic()
             frames = {}
+            poses = np.asarray(self.c.pose)[:, [0, 1, 2, 4, 5, 6, 3]]
+            depths, status = self.newton.read(poses, self.c.objects())
             for k, pad in enumerate(self.pads):
-                skin = self.skins["TH" if pad.name.endswith(".thumb") else "4F"]
-                code, depth = skin.draw(
-                    matrix(self.c.pose[k]), [self.c.geometry(p) for p in self.c.active[k]]
-                )
+                depth = depths[k]
+                code = encode(depth, self.newton.mask[k])
                 frames[pad.name] = pack_pad(
                     pad, code, depth, self.c.pose[k], self.c.tcp, self.samples[k], self.c.tick, 0.004
                 )
@@ -329,6 +367,7 @@ class CoffeeTouch:
                         for n, f in frames.items()
                         for k, v in {
                             **f.arrays,
+                            "newton_status": status[list(frames).index(n)],
                             "T_tcp_pad": f.T_tcp_pad,
                             **{k+"_valid": v for k,v in f.valid.items()},
                         }.items()
@@ -338,6 +377,12 @@ class CoffeeTouch:
         return {**obs, "tactile": self.cache}
 
     def close(self):
-        self.env.station.touch = None
+        if self.station is not None:
+            self.station.touch = None
+        elif self.override is None:
+            del self.env.sim_step
+        else:
+            self.env.sim_step = self.override
+        self.newton.close()
         if getattr(self, "ledger", None) is not None:
             self.ledger.flush()

@@ -66,6 +66,18 @@ def install_sdk(spec, source: Path, ep_dir: Path) -> Path:
     return sdk
 
 
+def install_w01_geometry(flags, sdk_dir):
+    from amp.contracts.feedback import binding
+    if binding(flags).backend == "newton":
+        root = Path(flags.get("AMP_NEWTON_ROOT") or Path(__file__).resolve().parents[3]/"external/newton-w01")
+        source = Path(flags.get("AMP_NEWTON_GEOMETRY") or root/"sdk/w01.npz")
+        if not source.is_file():
+            raise FileNotFoundError(f"Prepare the Newton W01 bundle with scripts/amp-newton.sh --prepare {source}")
+    else:
+        source = Path(flags["AMP_W01_GEOMETRY"])
+    shutil.copyfile(source, sdk_dir / "robolab_harness" / "w01.npz")
+
+
 def register_episode_secrets(ep_dir: Path) -> None:
     """The gateway token and base from episode.json, so neither reaches the trace or agent.log."""
     import json
@@ -160,7 +172,10 @@ def run(ep_dir: Path, *, tracer=None, registry=None, kernel_cls=None, episode_cl
                 if flags.get("AMP_CV11") == "1":
                     from amp.agents.coffee_control import cv11_prompt
                     text = cv11_prompt(text)
-                    shutil.copyfile(flags["AMP_W01_GEOMETRY"],sdk_dir / "robolab_harness" / "w01.npz")
+                    if binding(flags).backend == "newton":
+                        from amp.agents.coffee_control import newton_reference
+                        text = newton_reference(text, binding(flags).horizon)
+                    install_w01_geometry(flags, sdk_dir)
                     bootstrap += "from robolab_harness import w01\n"
                 else:
                     text = cv1_prompt(text)

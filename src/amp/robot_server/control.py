@@ -493,10 +493,12 @@ class Control:
         channels = ["pose"]
         if "tactile_force" in fields:
             channels += ["force", "force_tcp", "contact_pos", "in_contact", "loaded"]
+        if fields & {"depth","tacmap"} and any("taxel_status" in pad.arrays for pad in pads):
+            channels.append("taxel_status")
         for k in channels + sorted(fields & {"tacmap", "depth"}):
             selected = (
                 [pads[self.fingers.index(name)] for name in maps]
-                if maps and k in ("depth", "tacmap")
+                if maps and k in ("depth", "tacmap", "taxel_status")
                 else pads
             )
             if any(k not in p.arrays for p in selected):
@@ -506,7 +508,7 @@ class Control:
                 continue
             data[k] = np.stack(
                 [p.arrays[k] for p in selected],
-                axis=0 if k in ("pose", "tacmap", "depth") else 1,
+                axis=0 if k in ("pose", "tacmap", "depth", "taxel_status") else 1,
             )
             data[k + "_valid"] = np.stack([p.valid[k] for p in selected], axis=-1)
         meta = self.status()

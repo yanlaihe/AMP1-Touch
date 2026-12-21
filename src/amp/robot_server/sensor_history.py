@@ -45,6 +45,7 @@ class History:
             "contact_pos",
             "in_contact",
             "loaded",
+            "taxel_status",
             "depth",
             "tacmap",
         ):
@@ -52,7 +53,7 @@ class History:
                 continue
             public[k] = np.stack(
                 [p.arrays[k] for p in pads],
-                axis=0 if k in ("pose", "depth", "tacmap") else 1,
+                axis=0 if k in ("pose", "depth", "tacmap", "taxel_status") else 1,
             )
             public[k + "_valid"] = np.stack([p.valid[k] for p in pads], axis=-1)
         self.rows.append(
@@ -87,6 +88,8 @@ class History:
         data = {}
         for j, (tick, epoch, ts, terminal, arrays) in enumerate(rows):
             for key, x in arrays.items():
+                if key.removesuffix("_valid") == "taxel_status" and not fields & {"depth", "tacmap"}:
+                    continue
                 if (
                     key.removesuffix("_valid") in ("depth", "tacmap")
                     and key.removesuffix("_valid") not in fields

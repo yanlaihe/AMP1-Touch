@@ -56,7 +56,7 @@ class Record:
             if log is not None and k in {"arm","hand","joint_velocity","tcp","cameras","force","force_tcp",
                     "contact_pos","in_contact","loaded","depth","tacmap","pose","count","mean","peak","valid",
                     "force_valid","force_tcp_valid","contact_pos_valid","in_contact_valid","loaded_valid",
-                    "depth_valid","tacmap_valid","pose_valid","sample_steps","step","seq","sim_time","q","cmd"}:
+                    "taxel_status","taxel_status_valid","depth_valid","tacmap_valid","pose_valid","sample_steps","step","seq","sim_time","q","cmd"}:
                 if k == "depth":
                     k = "camera_depth" if "rgb" in self._items else "tactile_depth"
                 elif k in ("mean", "peak"):
@@ -261,6 +261,10 @@ class Episode(mobile.Episode):
         return page(self,first,count,seconds,fields)
 
     def control_observe(self, fields=("joints", "tactile_force"), *, expected_seq=None):
+        """Newton maps include taxel_status. 0 means clear, 1 resolved, 255 outside.
+        Other flags mark unresolved data. The depth/tacmap validity flag then
+        marks the entire pad invalid. Geometric contact and load are separate.
+        """
         return observe(self, fields, expected_seq)
 
     def control_step(self, action, *, expected_seq, fields=("joints", "tactile_force")):

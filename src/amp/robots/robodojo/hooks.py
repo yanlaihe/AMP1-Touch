@@ -45,7 +45,7 @@ def instrumented(env):
             if os.environ.get("AMP_ROBODOJO_EMBODIMENT") in ("dual_x5_sharpa", "franka_sharpa", "franka_sharpa_right"):
                 from amp.robots.robodojo.tacmap import TacmapRecorder
                 factory = TacmapRecorder
-            if getattr(env, "task_name", "") == "coffee_station":
+            if os.environ.get("AMP_ROBODOJO_EMBODIMENT") == "franka_sharpa_right" or getattr(env, "task_name", "") == "coffee_station":
                 from amp.robots.robodojo.coffee_touch import CoffeeTouch
                 factory = CoffeeTouch
             tactile = factory(env, os.environ.get("AMP_TACTILE_ARCHIVE"))

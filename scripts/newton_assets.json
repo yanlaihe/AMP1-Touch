@@ -1,0 +1,28 @@
+{
+  "revision": "aec0b5b63528862ffb39235b5c6784d0d2f66ef4",
+  "files": {
+    "flexiv_rizon4s_sharpa_wave/LICENSE": "59899c6091b540582ed617e8eeaac4919dc985ccfc35459ee9752b699be5205b",
+    "flexiv_rizon4s_sharpa_wave/NOTICE": "0eb3ca8d217819cffbb557189880a99e31116326a6c54dcfd2ecbe74beecc419",
+    "flexiv_rizon4s_sharpa_wave/README.md": "e31c4b4bb934386c049b5cb90f18a1edd20eadb6b34ccd3983d5973176cf5a1c",
+    "flexiv_rizon4s_sharpa_wave/distals/4f_parts.npz": "2f9dddd2e45888ef473dd86b0714fae759202837ee5827dc8e5eac784a07e305",
+    "flexiv_rizon4s_sharpa_wave/distals/thumb_parts.npz": "b26fc720d8736048c526827f1f463449de22bc76537094adb9ca0464df6e2851",
+    "flexiv_rizon4s_sharpa_wave/objects/LICENSE.md": "cd87a4323b29c8fb33a83e19234547e30ef6240cfa6d79ff1a4c9841d5ac1e7d",
+    "flexiv_rizon4s_sharpa_wave/objects/board.usd": "573a56c7aadbc7e0e3d9f9bd26eb4387827cd0186450309fccc83f6728de61c6",
+    "flexiv_rizon4s_sharpa_wave/objects/peg.usd": "f8e5d760b3853681e620d6a23f96077ac32a2f432681495c30caceccc1f85672",
+    "flexiv_rizon4s_sharpa_wave/pads/4f.newton_sdf.npz": "2ab2a3b613f1c97e5a58cb8dffacb39efe63065f181b6374cfee1b74ce0a5dc2",
+    "flexiv_rizon4s_sharpa_wave/pads/4f_mesh.npz": "4de69d03b291e902e8013c6e958207e644e1dca5c3b89a78e152378cb2f4f981",
+    "flexiv_rizon4s_sharpa_wave/pads/taxel_layouts.npz": "e05bd65eff017716b94fe9d016e369573c8687c5b4e7a6e3f5576f0384b6e9d9",
+    "flexiv_rizon4s_sharpa_wave/pads/thumb.newton_sdf.npz": "8edffe7a9d3d909fac4b57547f06f0fbfe34410130cf96812296d380ef6fc7e9",
+    "flexiv_rizon4s_sharpa_wave/pads/thumb_mesh.npz": "3835591deed55cfdf332f9c04d426376d9c49c2a9c46e65ce3d797648098b552",
+    "flexiv_rizon4s_sharpa_wave/recordings/peg_insertion.npz": "7570eadaa9112efff1dbdadfd8fff635d4e046214e26b7d0c988d062ab2c2a5f",
+    "flexiv_rizon4s_sharpa_wave/usd_structured/Payload/Contents.usda": "12c741b7f7b7454359db4892bddcb1baa1fc7759b03b0670a51aa9b02546510b",
+    "flexiv_rizon4s_sharpa_wave/usd_structured/Payload/Geometry.usda": "210663a300b6608246f9829d9297f4c005f86573e607a34463ebddb2ba7c633c",
+    "flexiv_rizon4s_sharpa_wave/usd_structured/Payload/GeometryLibrary.usdc": "b2a6dcd59b8c0b27bc30bfcb84022e0d8f851ec0bd78978c31c1a6294895a8c8",
+    "flexiv_rizon4s_sharpa_wave/usd_structured/Payload/Materials.usda": "a335758ec77c57396cd4f6602ad7eb350575d79e703bcf37377dd5b149fe6837",
+    "flexiv_rizon4s_sharpa_wave/usd_structured/Payload/MaterialsLibrary.usdc": "06dbe07f142ab879c2842c5a7be5743584226f78c4d225d59bc5594e45ff67e7",
+    "flexiv_rizon4s_sharpa_wave/usd_structured/Payload/Physics.usda": "9c0942b4ea30c5aaa3b7dd7c50dbb083cd3afd40bde011348027601b473c517e",
+    "flexiv_rizon4s_sharpa_wave/usd_structured/Payload/textures/sharpa_wave_albedo.png": "fe317b350763f8352b46883315dbd5262bb6d11f373375e57dd560a5e95b018a",
+    "flexiv_rizon4s_sharpa_wave/usd_structured/README.md": "57d641efae70e82e20660f3663d0fdf5e9309de45a25a570615c4313e6218812",
+    "flexiv_rizon4s_sharpa_wave/usd_structured/rizon4s_sharpa_wave.usda": "01c01c45657c4d3afc4ede46d21de34f264a51e4ca0f51016855bcbf6811b89a"
+  }
+}

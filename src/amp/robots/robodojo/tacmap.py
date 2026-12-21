@@ -23,12 +23,12 @@ def matrix(pose):
     return T
 
 
-def pack_pad(spec, code, depth, pose, tcp, samples, last_step, dt):
+def pack_pad(spec, code, depth, pose, tcp, samples, last_step, dt, *, in_root=False, taxel_status=None, resolved=True):
     """Use exactly the contact samples since the preceding control boundary (zero at reset).
-    pose and tcp are simulator-world; the pad pose is reported in the robot-root frame."""
+    pose and tcp share simulator coordinates, or robot-root coordinates when in_root is True."""
     n = len(samples)
     steps = np.arange(last_step - n + 1, last_step + 1, dtype=np.int64)
-    arrays = dict(tacmap=code, depth=depth, pose=np.concatenate(root_pose(pose)).astype(np.float32),
+    arrays = dict(tacmap=code, depth=depth, pose=np.asarray(pose if in_root else np.concatenate(root_pose(pose)), np.float32),
                   sample_steps=steps, sample_dt_s=np.full(n, dt, np.float32),
                   t_rel_s=((steps - last_step) * dt).astype(np.float32))
     for i, name in enumerate(("force", "contact_pos", "in_contact")):
@@ -38,6 +38,12 @@ def pack_pad(spec, code, depth, pose, tcp, samples, last_step, dt):
         arrays["loaded"] = np.asarray([r[3] for r in samples], np.float32)
         arrays["force_tcp"] = np.asarray([r[4] for r in samples], np.float32).reshape(n, 3)
     valid = {k: np.ones(n if c.get("temporal") else (), bool) for k, c in spec.channels.items()}
+    if "taxel_status" in spec.channels:
+        if taxel_status is None:
+            raise ValueError("missing Newton taxel status")
+        arrays["taxel_status"] = taxel_status
+        for key in ("depth", "tacmap"):
+            valid[key] = np.asarray(resolved, dtype=bool)
     valid["contact_pos"] = arrays["in_contact"].astype(bool)
     meta = {"available": True, "reason": None, "T_tcp_pad": np.linalg.solve(tcp, matrix(pose))}
     return parse_frame(spec.name, meta, arrays, valid, spec)

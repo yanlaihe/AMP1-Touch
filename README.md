@@ -10,6 +10,8 @@ AMP1-Touch is an independent, unofficial extension of [Apple’s AMP1](https://g
 
 **One control step.** Each of the five fingertips returns ten 3D force samples and one 240 × 240 TacMap image. The force samples cover the entire interval, while the image describes the final instant. A brief touch can leave a force trace even when the image is blank.
 
+The [native Newton worker](docs/newton.md) runs a Panda and Sharpa W01 with hydroelastic contacts, five SensorTactile maps and two RGB-D cameras. It also accepts custom Newton environment plugins. The [Isaac bridge](docs/newton-w01.md) and CPU spring tutorial are separate execution paths.
+
 ## Quick start
 
 Try the feedback loop on a CPU. You need Linux x86-64, Git, Python 3.11, internet access for setup and permission to open local sockets. The example needs no GPU, simulator installation or API key.
