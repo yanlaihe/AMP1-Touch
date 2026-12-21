@@ -2,7 +2,9 @@
 
 [English](README.md) · [快速开始](#快速开始) · [控制器接入](docs/integration.md) · [完整视频](docs/media/coffee-r3-horizontal.mp4) · [许可说明](NOTICE.md)
 
-**让 AMP1 自主编写灵巧手的触觉闭环控制程序。** 本项目基于 [Apple AMP1](https://github.com/apple-aiml-research/ml-amp) 独立开发，接入 Sharpa W01 灵巧手、五指 TacMap 触觉和可选的 Pi 运行时。模型可以观察相机画面、读取触觉、自主编写有状态的 Python 控制器。控制器每 40 毫秒仿真时间可调整一次动作，无需每步调用大模型。
+**AMP1-Touch 是基于 [Apple AMP1](https://github.com/apple-aiml-research/ml-amp) 独立开发的非官方扩展。** 原框架来自论文 [*On Agentic Manipulation Policies*](https://apple-aiml-research.github.io/ml-amp/)。
+
+模型可以结合相机画面和 Sharpa W01 灵巧手的五指 TacMap 触觉，自主编写有状态的 Python 闭环控制器。动作执行期间，控制器每 40 毫秒仿真时间可调整一次关节目标，无需每步调用大模型。
 
 [![R3 主视角、腕部视角与辅助回放视角](docs/media/coffee-r3.webp)](docs/media/coffee-r3-horizontal.mp4)
 
@@ -19,14 +21,18 @@
 
 </details>
 
-## 核心能力
+## 相比 AMP1 新增了什么
 
-| 组件 | 功能 |
-| --- | --- |
-| [AMP1 与 Pi](src/amp/agents/pi.py) | 模型结合任务选择观测方式，编写控制算法并检查执行结果。 |
-| [Sharpa W01](src/amp/robots/robodojo/sharpa_w01.py) | 咖啡台配置包含 Franka 机械臂的 7 个关节和右手的 22 个关节。仅五个指尖具备触觉。 |
-| [TacMap](src/amp/robots/robodojo/coffee_touch.py) | 每指可读取 240 × 240 触觉编码图、压入深度图、接触位置和三维力。 |
-| [闭环控制 SDK](src/amp/harnesses/_sdk_amp1_basic/robolab_harness/control.py) | 在历史输入上预览控制器，限定执行步数，核对动作提议、实际下发指令与关节测量值。 |
+以下对比以开发时采用的 [Apple AMP1 版本 `d887c5f`](https://github.com/apple-aiml-research/ml-amp/tree/d887c5f2accb258a633cd6d3db308adc677a7a27) 为准。保留和修改的上游文件见[逐文件对照表](docs/upstream-files.tsv)。
+
+| 能力 | 上游 AMP1 | AMP1-Touch |
+| --- | --- | --- |
+| 自主编程与视觉 | 模型编写 Python、查看相机画面并检查动作结果。 | 保留原有流程，加入指尖触觉观测。 |
+| [Sharpa W01](src/amp/robots/robodojo/sharpa_w01.py) | 未集成 W01 | 咖啡台右手配置可控制 Franka 机械臂的 7 个关节和灵巧手的 22 个关节。 |
+| [TacMap](src/amp/robots/robodojo/coffee_touch.py) | 未提供 TacMap 接口 | 五个指尖分别提供 240 × 240 触觉编码图、压入深度图、接触位置与三维力。 |
+| [触觉历史](src/amp/harnesses/_sdk_amp1_basic/robolab_harness/w01.py) | 未提供指尖触觉历史接口 | 读取当前及历史样本，核对时间戳和数据有效性。 |
+| [闭环控制](src/amp/harnesses/_sdk_amp1_basic/robolab_harness/control.py) | 未提供 W01 逐步反馈回调 | 可在历史输入上预览模型编写的控制器，再以 25 Hz 在仿真中执行，核对动作提议、下发指令与关节测量值。 |
+| [Pi 运行时](src/amp/agents/pi.py) | 使用内置模型客户端 | 保留默认客户端，图像智能体可选用 Pi。 |
 
 咖啡台按 250 Hz 采集力，按 25 Hz 执行控制。每个完整控制步包含 10 个力样本，触觉图只记录步末几何状态。短暂接触可能留下受力记录，步末图像却是空白。
 

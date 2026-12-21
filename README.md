@@ -2,7 +2,9 @@
 
 [简体中文](README.zh-CN.md) · [Quick start](#quick-start) · [Controller guide](docs/integration.md) · [Full video](docs/media/coffee-r3-horizontal.mp4) · [Licenses](NOTICE.md)
 
-**Let an AMP1 agent write the feedback loop for a dexterous hand.** AMP1-Touch extends [Apple’s AMP1](https://github.com/apple-aiml-research/ml-amp) with the Sharpa W01, five TacMap fingertips and an optional Pi agent runtime. The agent can inspect vision and touch, write a stateful Python controller, then adjust motion every 40 ms of simulation time without another model call.
+**AMP1-Touch is an independent, unofficial extension of [Apple’s AMP1](https://github.com/apple-aiml-research/ml-amp)** from [*On Agentic Manipulation Policies*](https://apple-aiml-research.github.io/ml-amp/).
+
+The agent can combine camera views with five TacMap fingertips on a Sharpa W01 hand and write its own stateful Python controller. During motion, that controller can adjust joint targets every 40 ms of simulation time without another model call.
 
 [![A W01 hand loses its grip, grasps again and places the cups on a coffee machine’s tray. Three synchronized views.](docs/media/coffee-r3.webp)](docs/media/coffee-r3-horizontal.mp4)
 
@@ -19,14 +21,18 @@ Around 8 s the first grip fades. During the later turn, thumb force also falls, 
 
 </details>
 
-## How it works
+## What AMP1-Touch adds to AMP1
 
-| Component | Role |
-| --- | --- |
-| [AMP1 + Pi](src/amp/agents/pi.py) | The agent examines observations, proposes a policy in Python and inspects the outcome. |
-| [Sharpa W01](src/amp/robots/robodojo/sharpa_w01.py) | The right-hand setup exposes 7 Franka arm joints and 22 finger joints. Only the fingertips sense touch. |
-| [TacMap](src/amp/robots/robodojo/coffee_touch.py) | Each pad provides a 240 × 240 code image, indentation depth, contact location and 3D force samples. |
-| [Controller SDK](src/amp/harnesses/_sdk_amp1_basic/robolab_harness/control.py) | Preview a policy on recorded inputs, run it within a step budget and compare proposed, sent and measured motion. |
+This comparison uses [Apple’s AMP1 at `d887c5f`](https://github.com/apple-aiml-research/ml-amp/tree/d887c5f2accb258a633cd6d3db308adc677a7a27), the version we built on. See the [file comparison](docs/upstream-files.tsv) for upstream files retained or modified here.
+
+| Capability | Upstream AMP1 | AMP1-Touch |
+| --- | --- | --- |
+| Agent programming and vision | The agent writes Python, inspects camera views and checks the outcome of motion. | Preserves that workflow and adds fingertip observations. |
+| [Sharpa W01](src/amp/robots/robodojo/sharpa_w01.py) | No W01 adapter | The right-hand coffee setup controls 7 Franka arm joints and 22 hand joints. |
+| [TacMap](src/amp/robots/robodojo/coffee_touch.py) | No TacMap interface | Each of five fingertips reports a 240 × 240 code image, indentation depth, contact location and 3D force. |
+| [Tactile history](src/amp/harnesses/_sdk_amp1_basic/robolab_harness/w01.py) | No fingertip history API | Inspect current and recorded samples with timestamps and validity masks. |
+| [Feedback control](src/amp/harnesses/_sdk_amp1_basic/robolab_harness/control.py) | No W01 per-step feedback callback | Preview an agent-written controller on recorded inputs, then run it at 25 Hz in simulation and compare proposed, sent and measured motion. |
+| [Pi runtime](src/amp/agents/pi.py) | Built-in model clients | Retains the default clients and adds Pi as an optional runtime for image agents. |
 
 The coffee setup samples force at 250 Hz and runs the controller at 25 Hz. Ten force samples describe an interval. A tactile image describes its endpoint. A brief touch can therefore leave a force trace and a blank image.
 
