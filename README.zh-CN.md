@@ -1,44 +1,20 @@
 # AMP1-Touch
 
-[English](README.md) · [快速开始](#快速开始) · [控制器接入](docs/integration.md) · [完整视频](docs/media/coffee-r3-horizontal.mp4) · [许可说明](NOTICE.md)
+[English](README.md) · [快速开始](#快速开始) · [控制器接入指南](docs/integration.md) · [实验录像](#咖啡台实验)
 
-**AMP1-Touch 是基于 [Apple AMP1](https://github.com/apple-aiml-research/ml-amp) 独立开发的非官方扩展。** 原框架来自论文 [*On Agentic Manipulation Policies*](https://apple-aiml-research.github.io/ml-amp/)。
+**让 AMP1 自主编写 Python 控制器，根据指尖触觉在抓握过程中调整动作。** 模型决定观察哪些信号、如何判断接触状态、怎样调整关节目标。动作执行期间，控制器在本地每 40 毫秒仿真时间运行一次，无需每步调用大模型。
 
-模型可以结合相机画面和 Sharpa W01 灵巧手的五指 TacMap 触觉，自主编写有状态的 Python 闭环控制器。动作执行期间，控制器每 40 毫秒仿真时间可调整一次关节目标，无需每步调用大模型。
+AMP1-Touch 是基于 [Apple AMP1](https://github.com/apple-aiml-research/ml-amp/tree/d887c5f2accb258a633cd6d3db308adc677a7a27) 独立开发的非官方扩展。原框架来自论文 [*On Agentic Manipulation Policies*](https://apple-aiml-research.github.io/ml-amp/)。
 
-[![R3 主视角、腕部视角与辅助回放视角](docs/media/coffee-r3.webp)](docs/media/coffee-r3-horizontal.mp4)
+![AMP1 模型编写有状态的 Python 控制器。控制器以 25 Hz 向 Sharpa W01 下发关节目标，接收 250 Hz 的指尖力样本和 25 Hz 的 TacMap 图像。](docs/media/architecture.svg)
 
-[**观看完整 R3 操作录像**](docs/media/coffee-r3-horizontal.mp4) · [下载 MP4](https://raw.githubusercontent.com/yanlaihe/AMP1-Touch/main/docs/media/coffee-r3-horizontal.mp4) · Isaac Sim · 20.04 秒 · 1920 × 480 · 25 帧/秒
-
-第一次抓握滑脱后，灵巧手重新抓住纸杯，翻正并放到接水盘上。注意第 14 秒左右的腕部画面，手里有**两只套叠杯**。按当时的单杯规则，本轮得分为零。R3 是当前闭环接口开发前的早期实验，最右侧视角仅供回看。
-
-<details>
-<summary>这轮实验中，五个指尖测到了什么？</summary>
-
-![五指受力和杯子倾角](docs/media/r3-forces.png)
-
-约第 8 秒，第一次抓握的受力迅速消失。后来翻杯时，拇指受力也在减小，但食指和中指仍在承载。结合腕部画面可以区分这两种情况。每行独立缩放，力曲线取每 40 毫秒内合力模长的平均值。杯子倾角仅用于离线复盘，触觉接口不提供该信息。
-
-</details>
-
-## 相比 AMP1 新增了什么
-
-以下对比以开发时采用的 [Apple AMP1 版本 `d887c5f`](https://github.com/apple-aiml-research/ml-amp/tree/d887c5f2accb258a633cd6d3db308adc677a7a27) 为准。保留和修改的上游文件见[逐文件对照表](docs/upstream-files.tsv)。
-
-| 能力 | 上游 AMP1 | AMP1-Touch |
-| --- | --- | --- |
-| 自主编程与视觉 | 模型编写 Python、查看相机画面并检查动作结果。 | 保留原有流程，加入指尖触觉观测。 |
-| [Sharpa W01](src/amp/robots/robodojo/sharpa_w01.py) | 未集成 W01 | 咖啡台右手配置可控制 Franka 机械臂的 7 个关节和灵巧手的 22 个关节。 |
-| [TacMap](src/amp/robots/robodojo/coffee_touch.py) | 未提供 TacMap 接口 | 五个指尖分别提供 240 × 240 触觉编码图、压入深度图、接触位置与三维力。 |
-| [触觉历史](src/amp/harnesses/_sdk_amp1_basic/robolab_harness/w01.py) | 未提供指尖触觉历史接口 | 读取当前及历史样本，核对时间戳和数据有效性。 |
-| [闭环控制](src/amp/harnesses/_sdk_amp1_basic/robolab_harness/control.py) | 未提供 W01 逐步反馈回调 | 可在历史输入上预览模型编写的控制器，再以 25 Hz 在仿真中执行，核对动作提议、下发指令与关节测量值。 |
-| [Pi 运行时](src/amp/agents/pi.py) | 使用内置模型客户端 | 保留默认客户端，图像智能体可选用 Pi。 |
-
-咖啡台按 250 Hz 采集力，按 25 Hz 执行控制。每个完整控制步包含 10 个力样本，触觉图只记录步末几何状态。短暂接触可能留下受力记录，步末图像却是空白。
+**一个控制步里发生了什么？** 五个指尖各返回 10 个三维力样本和一张 240 × 240 的 TacMap 图。力样本覆盖整个控制步，触觉图记录步末的接触状态。一次短暂接触可能留下受力记录，步末图像却是空白。
 
 ## 快速开始
 
-Linux x86-64 环境需安装 Git 和 Python 3.11，允许本地套接字通信，安装时需要联网。离线示例只用 CPU，无需显卡、Isaac Sim、真机或 API 密钥。AMP1 默认规划器依赖两份采用 [CC BY-NC-SA 4.0](NOTICE.md) 的外部研究资产。下载脚本会按[固定版本和校验值](scripts/assets.json)逐个验证文件。
+用 CPU 即可体验触觉闭环。需要 Linux x86-64、Git 和 Python 3.11。安装时需要联网，运行时需要允许本地套接字通信。示例无需 GPU、仿真器或模型密钥。
+
+[资产下载脚本](scripts/fetch_assets.py)会按照[固定版本及校验值](scripts/assets.json)核对 Sharpa 参考文件和两份 AMP1 规划器资产。规划器资产适用 [CC BY-NC-SA 4.0](NOTICE.md) 许可。
 
 ```bash
 git clone https://github.com/yanlaihe/AMP1-Touch.git
@@ -50,20 +26,37 @@ python scripts/fetch_assets.py
 python -m examples.coffee.feedback
 ```
 
-[示例程序](examples/coffee/feedback.py)将 AMP1 的机器人服务、网关、转发层和控制 SDK 接到五个独立虚拟弹簧上。它使用 Sharpa 指尖测点几何和手写的力调节器。每步内弹簧力保持恒定。示例验证反馈链路和历史预览，不运行大模型或完整咖啡台。
+### 如何判断反馈起了作用
+
+[示例控制器](examples/coffee/feedback.py)控制五指分别按压五个虚拟弹簧，每指目标受力为 0.6 N。控制器能读到力，看不到弹簧刚度。当刚度增大一倍时，食指弯曲角度减小，最终受力仍接近同一目标。
 
 | 虚拟刚度 | 食指末关节目标 | 每指最终受力 | 中心压入深度 |
 | --- | ---: | ---: | ---: |
 | 1 N/mm | 0.1732 rad | 0.593 N | 0.593 mm |
 | 2 N/mm | 0.1000 rad | 0.600 N | 0.300 mm |
 
-两次运行都设定 0.6 N 的示例目标，控制器看不到弹簧刚度。接触变硬后，控制器减小弯曲角度，最终受力仍然接近目标值。这个数值只用于接口测试，没有经过纸杯或真机标定。
+打开 `runs/tacmap-1.png` 和 `runs/tacmap-2.png` 可以比较两组指尖接触区域。程序还会将 12 步历史观测输入一个全新的控制器，在不移动手指的情况下核对它是否提出相同的动作。
 
-![较软弹簧下第 1、3 和 12 步的五指触觉图](docs/media/w01-springs.png)
+这个 CPU 示例使用手写调节器、Sharpa 指尖测点几何和简化的弹簧模型。每个控制步内的力保持恒定。0.6 N 仅用于这项测试。
 
-两组五指图分别保存到 `runs/tacmap-1.png` 和 `runs/tacmap-2.png`。程序还会使用新的控制器，在不推进实验的情况下核对全部 12 步的动作提议。
+## 相比 AMP1 新增了什么
 
-## 测试与 Pi 运行时
+[上游 AMP1 版本 `d887c5f`](https://github.com/apple-aiml-research/ml-amp/tree/d887c5f2accb258a633cd6d3db308adc677a7a27) 已支持模型编写 Python 和查看相机画面。AMP1-Touch 进一步让模型编写的程序在动作执行过程中读取触觉并调整抓握。
+
+| 扩展 | 用途 |
+| --- | --- |
+| [Sharpa W01 适配](src/amp/robots/robodojo/sharpa_w01.py) | 咖啡台配置可控制 Franka 机械臂的 7 个关节和右手的 22 个关节。只有五个指尖提供触觉。 |
+| [TacMap 与力传感](src/amp/robots/robodojo/coffee_touch.py) | 读取接触位置、三维力、触觉编码图，以及单独以毫米表示的压入深度图。 |
+| [传感器历史](src/amp/harnesses/_sdk_amp1_basic/robolab_harness/w01.py) | 按控制步对齐数据，判断样本是否有效，比较连续几步的接触变化。 |
+| [闭环控制 SDK](src/amp/harnesses/_sdk_amp1_basic/robolab_harness/control.py) | 用历史输入预览控制器，限定执行步数，核对下发指令与实测关节运动。 |
+| [可选 Pi 运行时](src/amp/agents/pi.py) | 通过 `--agent-runtime pi` 选择 Pi 处理模型与工具调用，也可沿用 AMP1 默认客户端。 |
+
+接入模型实验时，请参阅[控制器接入指南](docs/integration.md)、[模型配置](docs/models.md)和 [Pi 运行说明](docs/pi-runtime-zh.md)。接入指南介绍了仿真适配、实验内核和指令确认机制。
+
+<details>
+<summary>运行 Python 与 Pi 测试</summary>
+
+完成快速开始后，在仓库根目录执行以下命令。两组测试均使用本地测试环境。
 
 ```bash
 AMP_SHARPA_EXTERNAL="$PWD/external" python -m pytest -q tests
@@ -72,10 +65,16 @@ npm ci --prefix tools/pi-runtime --ignore-scripts
 node --test tools/pi-runtime/*.test.mjs
 ```
 
-在已有的图像智能体实验中通过 `--agent-runtime pi` 选择 Pi。详见 [Pi 配置](docs/pi-runtime-zh.md)、[模型配置模板](amp-models.example.yaml)和[控制器接入指南](docs/integration.md)。正式调用需要自行配置模型服务，本地测试无需模型密钥。
+</details>
 
-## 发布范围与许可
+## 咖啡台实验
 
-当前发布包含框架、W01 与 TacMap 适配、闭环控制 SDK、Pi 运行时和离线示例。完整 Isaac Sim 咖啡台场景与 R3 评测环境暂未发布。真机控制和传感器标定仍待验证。
+[观看 R3 完整录像](docs/media/coffee-r3-horizontal.mp4) · [下载原始 MP4](https://raw.githubusercontent.com/yanlaihe/AMP1-Touch/main/docs/media/coffee-r3-horizontal.mp4) · 20 秒 · Isaac Sim · 三视角
 
-原创扩展代码采用 [MIT 许可](LICENSE-MIT)。Apple AMP1、外部几何模型及媒体文件的许可范围见[第三方说明](NOTICE.md)。另见[上游论文](https://apple-aiml-research.github.io/ml-amp/)、[原始引用](docs/AMP1.cff)和[贡献指南](CONTRIBUTING.md)。
+任务要求从倒放的纸杯中单独取出一只，翻正后放在咖啡机出水口下方。第一次抓握滑脱后，灵巧手重新抓取并完成放置。注意第 14 秒左右的腕部画面，手里有**两只套叠杯**。按当时的单杯任务规则，本轮得分为零。
+
+R3 早于当前闭环接口。仓库提供录像和框架代码，完整复现实验还需另行准备 Isaac Sim 场景和评测环境。真机表现尚未验证。
+
+## 来源与许可
+
+参阅[上游论文引用](docs/AMP1.cff)、[源文件对照表](docs/upstream-files.tsv)及[贡献指南](CONTRIBUTING.md)。原创扩展代码采用 [MIT 许可](LICENSE-MIT)，上游代码保留 [Apple 原许可](LICENSE)。第三方资产和媒体的适用条款见[许可说明](NOTICE.md)。

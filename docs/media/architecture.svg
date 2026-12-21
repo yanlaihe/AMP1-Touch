@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1280 490" width="1280" height="490" role="img" aria-labelledby="title desc">
+  <title id="title">AMP1-Touch control architecture in simulation</title>
+  <desc id="desc">The AMP1 agent inspects vision and touch and writes a Python controller. The controller sends joint targets to a simulated Sharpa W01 every 40 milliseconds. Ten force samples per fingertip and one end-of-step tactile map per fingertip return to the controller.</desc>
+  <defs>
+    <linearGradient id="shell"><stop stop-color="#becbd5"/><stop offset=".25" stop-color="#f5f8fa"/><stop offset=".65" stop-color="#fff"/><stop offset="1" stop-color="#c4d0da"/></linearGradient>
+    <radialGradient id="contact"><stop stop-color="#ffdf70"/><stop offset=".45" stop-color="#55d5b9"/><stop offset="1" stop-color="#007975"/></radialGradient>
+    <g id="hinge">
+      <rect x="-12" y="-9" width="24" height="18" rx="6" fill="#283f50"/>
+      <path d="M-7 -3H7M-7 3H7" stroke="#8a9dac" stroke-width="2"/>
+    </g>
+    <g id="finger" stroke="#425a6c" stroke-width="2">
+      <use xlink:href="#hinge"/>
+      <rect x="-15" y="-60" width="30" height="54" rx="10" fill="url(#shell)"/>
+      <path d="M-8 -49V-18" stroke="#a0b2c0"/>
+      <use xlink:href="#hinge" y="-63"/>
+      <rect x="-14" y="-105" width="28" height="36" rx="9" fill="url(#shell)"/>
+      <use xlink:href="#hinge" y="-109"/>
+      <rect x="-14" y="-157" width="28" height="42" rx="13" fill="url(#shell)"/>
+      <rect x="-12" y="-156" width="24" height="34" rx="11" fill="url(#contact)" stroke="#006b65"/>
+    </g>
+    <g id="cup" stroke="#39576d" stroke-width="2.5">
+      <path fill="url(#shell)" d="M-26 0L-20 65Q0 74 20 65L26 0Z"/>
+      <ellipse cy="0" rx="27" ry="6" fill="#cddbe5"/>
+      <path d="M-24 21Q0 28 24 21L22 45Q0 51-22 45Z" fill="#6287aa" stroke="none"/>
+    </g>
+    <g id="sensor">
+      <rect width="35" height="35" rx="4" fill="#123c4c"/>
+      <ellipse cx="17.5" cy="17.5" rx="10" ry="13" fill="url(#contact)"/>
+    </g>
+  </defs>
+  <rect width="1280" height="490" fill="#fff"/>
+  <g font-family="Arial,Helvetica,sans-serif" text-anchor="middle" fill="#172f43">
+    <path d="M28 28H335" stroke="#3765a2" stroke-width="4"/>
+    <path d="M445 28H1252" stroke="#00796e" stroke-width="4"/>
+    <g font-size="18" font-weight="bold" letter-spacing="2">
+      <text x="181" y="58" fill="#315d99">AGENT PLANNING</text>
+      <text x="849" y="58" fill="#00695f">CLOSED-LOOP EXECUTION</text>
+    </g>
+    <g font-size="29" font-weight="bold">
+      <text x="181" y="110">AMP1 agent</text>
+      <text x="605" y="110">Python controller</text>
+      <text x="1080" y="110">Sharpa W01</text>
+    </g>
+    <!-- Schematic camera view and five fingertip maps -->
+    <g transform="translate(66 139)">
+      <rect width="230" height="142" rx="9" fill="#eaf2f9" stroke="#486c90" stroke-width="2.5"/>
+      <path d="M1 91L54 78H229V133Q229 141 221 141H9Q1 141 1 133Z" fill="#d1e1ef"/>
+      <path d="M1 91L54 78H229" fill="none" stroke="#aabfd1" stroke-width="2"/>
+      <g transform="translate(28 12)" stroke="#28475e" stroke-width="2">
+        <path d="M0 13L20 5H91V108L73 115H0Z" fill="#7894ad"/>
+        <rect y="13" width="73" height="102" rx="5" fill="#304b63"/>
+        <rect y="12" width="73" height="42" rx="5" fill="#f5f8fa"/>
+        <circle cx="36" cy="33" r="14" fill="#15445d"/>
+        <circle cx="36" cy="33" r="10" fill="none" stroke="#5ce1ca"/>
+        <path d="M24 55V65H48V55M31 65V71M41 65V71" fill="#9eb2c4" stroke="#dde7ed" stroke-width="3"/>
+        <path d="M0 100L12 95H71V102L60 108H0Z" fill="#c1d0d9"/>
+        <path d="M79 48L88 55V84" fill="none" stroke="#f4f7fa" stroke-width="4"/>
+      </g>
+      <use xlink:href="#cup" transform="translate(168 57) scale(.85)"/>
+    </g>
+    <g transform="translate(76 296)">
+      <use xlink:href="#sensor"/><use xlink:href="#sensor" x="44"/><use xlink:href="#sensor" x="88"/><use xlink:href="#sensor" x="132"/><use xlink:href="#sensor" x="176"/>
+    </g>
+    <text x="181" y="371" font-size="23" font-weight="bold">Vision + touch</text>
+    <text x="181" y="402" font-size="21" fill="#415c74">Optional Pi runtime</text>
+    <!-- Agent writes a policy once per segment -->
+    <g fill="#315d99">
+      <text x="377" y="216" font-size="23" font-weight="bold">writes</text>
+      <path d="M316 236H422V229L441 239L422 249V242H316Z"/>
+    </g>
+    <g transform="translate(460 143)">
+      <rect width="290" height="171" rx="12" fill="#142f45"/>
+      <g font-family="DejaVu Sans Mono,monospace" text-anchor="start" font-size="21">
+        <text x="20" y="40" fill="#fff" font-weight="bold">update(obs)</text>
+        <path d="M20 56H270" stroke="#57758b" stroke-width="1.5"/>
+        <text x="20" y="88" fill="#79e4d1">read sensors</text>
+        <text x="20" y="119" fill="#c5dcff">update state</text>
+        <text x="20" y="150" fill="#ffd093">return action</text>
+      </g>
+    </g>
+    <text x="605" y="351" font-size="22" font-weight="bold">State + history</text>
+    <g fill="#a04600">
+      <text x="849" y="216" font-size="22" font-weight="bold">Joint targets</text>
+      <path d="M768 236H914V229L933 239L914 249V242H768Z"/>
+      <text x="849" y="274" font-size="22">25 Hz</text>
+    </g>
+    <!-- Stylized right hand with five distal sensors -->
+    <g transform="translate(1080 265) scale(.80)" stroke-linejoin="round">
+      <g fill="url(#shell)" stroke="#425a6c" stroke-width="2.8">
+        <rect x="-37" y="91" width="105" height="38" rx="10" fill="#476174"/>
+        <rect x="-46" y="104" width="122" height="20" rx="6"/>
+        <path d="M-74 -8L-27 -16L65 -9L106 10L93 78Q85 96 61 100H-29L-78 68Z"/>
+        <path d="M-55 9L-18 0L59 6L85 21L73 72L45 88H-17L-57 53Z" fill="#e1eaf0" stroke="#99adbc"/>
+        <path d="M-13 13L-3 49L46 57L66 25" fill="none" stroke="#a9bcc9"/>
+        <path d="M-73 26L-103 45L-79 77L-35 94L-18 69L-34 39Z"/>
+        <circle cx="-73" cy="52" r="16" fill="#3a5265"/><circle cx="-73" cy="52" r="8" fill="#cfdce4"/>
+        <circle cx="67" cy="74" r="4" fill="#607e93"/>
+      </g>
+      <use xlink:href="#finger" transform="translate(-56 -9) rotate(-10) scale(1.09 .90)"/>
+      <use xlink:href="#finger" transform="translate(-11 -14) rotate(-2) scale(1.08 1)"/>
+      <use xlink:href="#finger" transform="translate(35 -8) rotate(7) scale(1.06 .94)"/>
+      <use xlink:href="#finger" transform="translate(80 3) rotate(16) scale(.95 .77)"/>
+      <use xlink:href="#finger" transform="translate(-84 45) rotate(-38) scale(1.15 .67)"/>
+    </g>
+    <g fill="#00695f">
+      <path d="M1093 380V399Q1093 415 1077 415H621Q605 415 605 399V383" fill="none" stroke="#00796e" stroke-width="5"/>
+      <path d="M595 386L605 367L615 386Z"/>
+      <text x="849" y="399" font-weight="bold" font-size="22">Fingertip feedback</text>
+      <text x="849" y="455" font-size="22">250 Hz force samples  ·  25 Hz TacMap images</text>
+    </g>
+  </g>
+</svg>
