@@ -69,6 +69,8 @@ node --test tools/pi-runtime/*.test.mjs
 
 ## Coffee station experiment
 
+[![R3 in Isaac Sim, shown from the main, wrist and auxiliary cameras](docs/media/coffee-r3.webp)](docs/media/coffee-r3-horizontal.mp4)
+
 [Watch R3](docs/media/coffee-r3-horizontal.mp4) · [Download the original MP4](https://raw.githubusercontent.com/yanlaihe/AMP1-Touch/main/docs/media/coffee-r3-horizontal.mp4) · 20 seconds · Isaac Sim · Three views
 
 The task was to separate one inverted cup, turn it upright and place it under the spout. After an initial slip, the hand recovered and completed the placement. The wrist view around 14 seconds shows **two nested cups**. Under the original single-cup rule, the run scored zero.

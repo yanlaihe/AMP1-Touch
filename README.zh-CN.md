@@ -69,6 +69,8 @@ node --test tools/pi-runtime/*.test.mjs
 
 ## 咖啡台实验
 
+[![R3 操作动态预览，从左到右为主视角、腕部视角和辅助视角](docs/media/coffee-r3.webp)](docs/media/coffee-r3-horizontal.mp4)
+
 [观看 R3 完整录像](docs/media/coffee-r3-horizontal.mp4) · [下载原始 MP4](https://raw.githubusercontent.com/yanlaihe/AMP1-Touch/main/docs/media/coffee-r3-horizontal.mp4) · 20 秒 · Isaac Sim · 三视角
 
 任务要求从倒放的纸杯中单独取出一只，翻正后放在咖啡机出水口下方。第一次抓握滑脱后，灵巧手重新抓取并完成放置。注意第 14 秒左右的腕部画面，手里有**两只套叠杯**。按当时的单杯任务规则，本轮得分为零。

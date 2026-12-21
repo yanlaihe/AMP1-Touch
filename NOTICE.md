@@ -10,6 +10,6 @@ AMP1-Touch is an independent research project. No endorsement by Apple, Sharpa o
 | TacMap | See [Sharpa TacMap](https://github.com/sharpa-robotics/sharpa-tacmap). The coffee adapter computes simulated indentation and blurred codes. The standalone example uses this adapter and Sharpa taxel positions. |
 | Pi | [Node dependencies](tools/pi-runtime/package.json) are installed separately. Their own licenses apply. |
 | AMP1 planner geometry | The two separately downloaded files are NVIDIA RoboLab derivatives from Apple AMP1 under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). See the [original notice](src/amp/geometry/assets/NOTICE). The default server initializes this planner even in the offline exercise. These files are excluded from this Git repository. |
-| Demo media | R3 video and architecture illustration in docs/media are provided by the project for demonstration. The MIT grant excludes media. Underlying third-party rights remain with their owners. |
+| Demo media | R3 video, animated preview and architecture illustration in docs/media are provided by the project for demonstration. The MIT grant excludes media. Underlying third-party rights remain with their owners. |
 
 The source tree omits the original project website and its robot.js mesh, private experiment histories, simulator scenes and machine-specific launchers. External benchmarks and simulator packages each have separate terms. Do not package downloaded geometry into a redistribution without reviewing those terms.
